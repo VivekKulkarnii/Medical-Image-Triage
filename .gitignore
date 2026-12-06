@@ -1,0 +1,21 @@
+
+# Dataset files
+data/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Testing cache
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Generated outputs (uncomment if you don't want these)
+# outputs/
+
+# System files
+.DS_Store
+Thumbs.db

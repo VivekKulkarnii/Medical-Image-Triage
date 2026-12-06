@@ -1,0 +1,69 @@
+{
+  "task": "pneumonia",
+  "classes": [
+    "NORMAL",
+    "PNEUMONIA"
+  ],
+  "test": {
+    "n_samples": 624,
+    "auroc": 0.9856344510190664,
+    "per_class_auroc": {
+      "NORMAL": 0.9856344510190664,
+      "PNEUMONIA": 0.9856344510190664
+    },
+    "sensitivity": 0.9666666666666667,
+    "specificity": 0.905982905982906,
+    "precision": 0.9448621553884712,
+    "f1": 0.9556400506970849,
+    "sensitivity_pneumonia": 0.9666666666666667,
+    "specificity_normal": 0.905982905982906,
+    "precision_pneumonia": 0.9448621553884712,
+    "f1_pneumonia": 0.9556400506970849,
+    "accuracy": 0.9439102564102564,
+    "ece_before": 0.030044010816476303,
+    "ece_after": 0.01948970632675364,
+    "confusion_matrix": [
+      [
+        212,
+        22
+      ],
+      [
+        13,
+        377
+      ]
+    ],
+    "triage_counts": {
+      "URGENT": 380,
+      "REVIEW": 42,
+      "ROUTINE": 202,
+      "ABSTAINED": 40
+    },
+    "classification_report": {
+      "NORMAL": {
+        "precision": 0.9422222222222222,
+        "recall": 0.905982905982906,
+        "f1-score": 0.9237472766884531,
+        "support": 234.0
+      },
+      "PNEUMONIA": {
+        "precision": 0.9448621553884712,
+        "recall": 0.9666666666666667,
+        "f1-score": 0.9556400506970849,
+        "support": 390.0
+      },
+      "accuracy": 0.9439102564102564,
+      "macro avg": {
+        "precision": 0.9435421888053467,
+        "recall": 0.9363247863247863,
+        "f1-score": 0.9396936636927691,
+        "support": 624.0
+      },
+      "weighted avg": {
+        "precision": 0.9438721804511278,
+        "recall": 0.9439102564102564,
+        "f1-score": 0.943680260443848,
+        "support": 624.0
+      }
+    }
+  }
+}

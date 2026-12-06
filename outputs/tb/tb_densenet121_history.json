@@ -1,0 +1,87 @@
+{
+  "task": "tb",
+  "best_val_auroc": 1.0,
+  "temperature": 0.7294745445251465,
+  "review_threshold": 0.550000011920929,
+  "urgent_threshold": 0.8999999761581421,
+  "history": [
+    {
+      "stage": 1,
+      "epoch": 1,
+      "train_loss": 0.47600337481823096,
+      "val_auroc": 0.9512874630645842
+    },
+    {
+      "stage": 1,
+      "epoch": 2,
+      "train_loss": 0.320711479259997,
+      "val_auroc": 0.9623976361333896
+    },
+    {
+      "stage": 1,
+      "epoch": 3,
+      "train_loss": 0.28509023680167944,
+      "val_auroc": 0.9729506120726045
+    },
+    {
+      "stage": 2,
+      "epoch": 1,
+      "train_loss": 0.14860228186561947,
+      "val_auroc": 0.9926382439848037
+    },
+    {
+      "stage": 2,
+      "epoch": 2,
+      "train_loss": 0.06555042434863899,
+      "val_auroc": 0.9998986914309835
+    },
+    {
+      "stage": 2,
+      "epoch": 3,
+      "train_loss": 0.028426341493265565,
+      "val_auroc": 0.9999831152384973
+    },
+    {
+      "stage": 2,
+      "epoch": 4,
+      "train_loss": 0.026013789663002603,
+      "val_auroc": 0.9999662304769945
+    },
+    {
+      "stage": 2,
+      "epoch": 5,
+      "train_loss": 0.00964362561088182,
+      "val_auroc": 1.0
+    },
+    {
+      "stage": 2,
+      "epoch": 6,
+      "train_loss": 0.020307048171961387,
+      "val_auroc": 1.0
+    },
+    {
+      "stage": 2,
+      "epoch": 7,
+      "train_loss": 0.015194659565771823,
+      "val_auroc": 0.9999831152384973
+    },
+    {
+      "stage": 2,
+      "epoch": 8,
+      "train_loss": 0.007311522206259879,
+      "val_auroc": 0.9999662304769945
+    },
+    {
+      "stage": 2,
+      "epoch": 9,
+      "train_loss": 0.006089481541120327,
+      "val_auroc": 0.9999831152384973
+    },
+    {
+      "stage": 2,
+      "epoch": 10,
+      "train_loss": 0.002876682483138149,
+      "val_auroc": 1.0
+    }
+  ]
+}
