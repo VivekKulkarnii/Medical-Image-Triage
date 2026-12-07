@@ -19,3 +19,8 @@ venv/
 # System files
 .DS_Store
 Thumbs.db
+
+latex_report/
+latex_report.zip
+
+PROJECT_EXPLANATION_AND_PRESENTATION_GUIDE.txt

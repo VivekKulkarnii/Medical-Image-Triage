@@ -1,0 +1,69 @@
+{
+  "task": "tb",
+  "classes": [
+    "NORMAL",
+    "TUBERCULOSIS"
+  ],
+  "test": {
+    "n_samples": 630,
+    "auroc": 0.9999442959001782,
+    "per_class_auroc": {
+      "NORMAL": 0.9999442959001782,
+      "TUBERCULOSIS": 0.9999442959001782
+    },
+    "sensitivity": 0.9901960784313726,
+    "specificity": 1.0,
+    "precision": 1.0,
+    "f1": 0.9950738916256158,
+    "sensitivity_pneumonia": 0.9901960784313726,
+    "specificity_normal": 1.0,
+    "precision_pneumonia": 1.0,
+    "f1_pneumonia": 0.9950738916256158,
+    "accuracy": 0.9984126984126984,
+    "ece_before": 0.001119223946616718,
+    "ece_after": 0.0017513919444311684,
+    "confusion_matrix": [
+      [
+        528,
+        0
+      ],
+      [
+        1,
+        101
+      ]
+    ],
+    "triage_counts": {
+      "URGENT": 99,
+      "REVIEW": 2,
+      "ROUTINE": 529,
+      "ABSTAINED": 0
+    },
+    "classification_report": {
+      "NORMAL": {
+        "precision": 0.998109640831758,
+        "recall": 1.0,
+        "f1-score": 0.9990539262062441,
+        "support": 528.0
+      },
+      "TUBERCULOSIS": {
+        "precision": 1.0,
+        "recall": 0.9901960784313726,
+        "f1-score": 0.9950738916256158,
+        "support": 102.0
+      },
+      "accuracy": 0.9984126984126984,
+      "macro avg": {
+        "precision": 0.999054820415879,
+        "recall": 0.9950980392156863,
+        "f1-score": 0.9970639089159299,
+        "support": 630.0
+      },
+      "weighted avg": {
+        "precision": 0.9984156989828067,
+        "recall": 0.9984126984126984,
+        "f1-score": 0.9984095396550948,
+        "support": 630.0
+      }
+    }
+  }
+}

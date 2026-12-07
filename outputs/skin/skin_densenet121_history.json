@@ -1,0 +1,111 @@
+{
+  "task": "skin",
+  "best_val_auroc": 0.9489772763866766,
+  "temperature": 1.3201408386230469,
+  "review_threshold": 0.21197029948234558,
+  "urgent_threshold": 0.5,
+  "history": [
+    {
+      "stage": 1,
+      "epoch": 1,
+      "train_loss": 1.0533829981754317,
+      "val_auroc": 0.8201188983997004
+    },
+    {
+      "stage": 1,
+      "epoch": 2,
+      "train_loss": 0.7821537560307956,
+      "val_auroc": 0.8297330086432667
+    },
+    {
+      "stage": 1,
+      "epoch": 3,
+      "train_loss": 0.7280291344090484,
+      "val_auroc": 0.8367967561079677
+    },
+    {
+      "stage": 2,
+      "epoch": 1,
+      "train_loss": 0.36727593741700226,
+      "val_auroc": 0.9036421038503397
+    },
+    {
+      "stage": 2,
+      "epoch": 2,
+      "train_loss": 0.20556128052294986,
+      "val_auroc": 0.9113042793685361
+    },
+    {
+      "stage": 2,
+      "epoch": 3,
+      "train_loss": 0.15058987851471978,
+      "val_auroc": 0.9099238101692281
+    },
+    {
+      "stage": 2,
+      "epoch": 4,
+      "train_loss": 0.11471713846137066,
+      "val_auroc": 0.90518117586328
+    },
+    {
+      "stage": 2,
+      "epoch": 5,
+      "train_loss": 0.10724360671163592,
+      "val_auroc": 0.9257941647993552
+    },
+    {
+      "stage": 2,
+      "epoch": 6,
+      "train_loss": 0.08880779322718797,
+      "val_auroc": 0.9390423501177791
+    },
+    {
+      "stage": 2,
+      "epoch": 7,
+      "train_loss": 0.06701773314735986,
+      "val_auroc": 0.9328226987681288
+    },
+    {
+      "stage": 2,
+      "epoch": 8,
+      "train_loss": 0.06405232388018642,
+      "val_auroc": 0.940807864646396
+    },
+    {
+      "stage": 2,
+      "epoch": 9,
+      "train_loss": 0.04974682130461138,
+      "val_auroc": 0.9489772763866766
+    },
+    {
+      "stage": 2,
+      "epoch": 10,
+      "train_loss": 0.05164017736266951,
+      "val_auroc": 0.9313036402565084
+    },
+    {
+      "stage": 2,
+      "epoch": 11,
+      "train_loss": 0.0464694867406963,
+      "val_auroc": 0.9357859945110091
+    },
+    {
+      "stage": 2,
+      "epoch": 12,
+      "train_loss": 0.035930185502682864,
+      "val_auroc": 0.9447400607445167
+    },
+    {
+      "stage": 2,
+      "epoch": 13,
+      "train_loss": 0.03489867912675101,
+      "val_auroc": 0.9433711865221304
+    },
+    {
+      "stage": 2,
+      "epoch": 14,
+      "train_loss": 0.029991620296590568,
+      "val_auroc": 0.9468967067272374
+    }
+  ]
+}
