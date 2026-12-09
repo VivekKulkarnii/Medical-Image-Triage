@@ -14,7 +14,9 @@ from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 from torchvision import transforms as T
 
 from src.config import (
+    BRAIN_CLASSES,
     CLASSES,
+    DR_CLASSES,
     IMAGE_SIZE,
     IMAGENET_MEAN,
     IMAGENET_STD,
@@ -126,11 +128,39 @@ def get_transforms(
                 norm,
             ]
         )
+    elif spec.modality == "brain_mri":
+        # Brain MRI: grayscale 3-channel, optional CLAHE, bilateral flip & mild rotation
+        train_steps = [T.Grayscale(num_output_channels=3)]
+        eval_steps = [T.Grayscale(num_output_channels=3)]
+
+        if use_clahe:
+            clahe = ApplyCLAHE()
+            train_steps.append(clahe)
+            eval_steps.append(clahe)
+
+        train_steps.extend(
+            [
+                T.Resize((RESIZE_SIZE, RESIZE_SIZE)),
+                T.RandomCrop(IMAGE_SIZE),
+                T.RandomHorizontalFlip(),
+                T.RandomRotation(15),
+                T.ColorJitter(brightness=0.15, contrast=0.15),
+                T.ToTensor(),
+                norm,
+            ]
+        )
+        eval_steps.extend(
+            [
+                T.Resize((IMAGE_SIZE, IMAGE_SIZE)),
+                T.ToTensor(),
+                norm,
+            ]
+        )
     else:
-        # Dermoscopy (Skin lesions): flips, rotation, color jitter, optional hair removal
+        # Dermoscopy (Skin lesions) & Retinal Fundus (DR): flips, rotation, color jitter
         train_steps = []
         eval_steps = []
-        if use_hair_removal:
+        if use_hair_removal and spec.modality == "dermoscopy":
             hr = ApplyHairRemoval()
             train_steps.append(hr)
             eval_steps.append(hr)
@@ -254,11 +284,15 @@ def _prepare_folder_xray_splits(
     val_size: float,
     seed: int,
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Prepare patient-level splits for folder-based X-ray datasets (Pneumonia or TB)."""
-    if (data_dir / "train").exists():
-        train_orig = scan_folder_to_df(data_dir / "train", classes=classes)
-        val_orig = scan_folder_to_df(data_dir / "val", classes=classes)
-        test_df = scan_folder_to_df(data_dir / "test", classes=classes)
+    """Prepare patient-level splits for folder-based datasets (Pneumonia, TB, Brain MRI, DR)."""
+    train_dir = next((data_dir / name for name in ("train", "Training") if (data_dir / name).exists()), None)
+    test_dir = next((data_dir / name for name in ("test", "Testing") if (data_dir / name).exists()), None)
+    val_dir = next((data_dir / name for name in ("val", "Validation") if (data_dir / name).exists()), None)
+
+    if train_dir is not None:
+        train_orig = scan_folder_to_df(train_dir, classes=classes)
+        val_orig = scan_folder_to_df(val_dir, classes=classes) if val_dir is not None else pd.DataFrame()
+        test_df = scan_folder_to_df(test_dir, classes=classes) if test_dir is not None else pd.DataFrame()
         pool_df = pd.concat([train_orig, val_orig], ignore_index=True)
 
         if pool_df.empty:
@@ -300,6 +334,70 @@ def _prepare_folder_xray_splits(
     return train_df, val_df, test_df
 
 
+def _prepare_dr_splits(
+    data_dir: Path,
+    classes: List[str],
+    val_size: float,
+    seed: int,
+) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Prepare splits for Diabetic Retinopathy (APTOS train.csv+images OR class subfolders)."""
+    csv_path = data_dir / "train.csv"
+    img_root = next(
+        (
+            cand
+            for cand in (
+                data_dir / "train_images",
+                data_dir / "gaussian_filtered_images" / "gaussian_filtered_images",
+                data_dir / "gaussian_filtered_images",
+            )
+            if cand.exists()
+        ),
+        None,
+    )
+    if csv_path.exists() and img_root is not None:
+        meta = pd.read_csv(csv_path)
+        if "id_code" not in meta.columns or "diagnosis" not in meta.columns:
+            raise ValueError(f"Expected 'id_code' and 'diagnosis' columns in {csv_path}.")
+        img_lookup = {
+            p.stem: p.resolve()
+            for p in img_root.rglob("*")
+            if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
+        }
+        rows = []
+        for _, row in meta.iterrows():
+            img_id = str(row["id_code"])
+            diag_idx = int(row["diagnosis"])
+            if img_id in img_lookup and 0 <= diag_idx < len(classes):
+                rows.append(
+                    {
+                        "path": str(img_lookup[img_id]),
+                        "label": classes[diag_idx],
+                        "y": diag_idx,
+                        "patient_id": img_id,
+                    }
+                )
+        all_df = pd.DataFrame(rows)
+        if all_df.empty:
+            raise FileNotFoundError(f"No matching DR images found under {img_root}.")
+        g1 = GroupShuffleSplit(n_splits=1, test_size=0.30, random_state=seed)
+        tr_idx, tmp_idx = next(g1.split(all_df, y=all_df["y"], groups=all_df["patient_id"]))
+        tmp_df = all_df.iloc[tmp_idx].reset_index(drop=True)
+        g2 = GroupShuffleSplit(n_splits=1, test_size=0.50, random_state=seed)
+        va_idx, te_idx = next(g2.split(tmp_df, y=tmp_df["y"], groups=tmp_df["patient_id"]))
+        return (
+            all_df.iloc[tr_idx].reset_index(drop=True),
+            tmp_df.iloc[va_idx].reset_index(drop=True),
+            tmp_df.iloc[te_idx].reset_index(drop=True),
+        )
+
+    return _prepare_folder_xray_splits(
+        data_dir=data_dir,
+        classes=classes,
+        val_size=val_size,
+        seed=seed,
+    )
+
+
 def prepare_splits(
     data_dir: Path,
     splits_dir: Path,
@@ -329,6 +427,13 @@ def prepare_splits(
     spec = get_task_spec(task)
     if spec.name == "skin":
         train_df, val_df, test_df = _prepare_ham10000_splits(data_dir=data_dir, seed=seed)
+    elif spec.name == "dr":
+        train_df, val_df, test_df = _prepare_dr_splits(
+            data_dir=data_dir,
+            classes=spec.classes,
+            val_size=val_size,
+            seed=seed,
+        )
     else:
         train_df, val_df, test_df = _prepare_folder_xray_splits(
             data_dir=data_dir,
@@ -583,4 +688,92 @@ def create_synthetic_skin_dataset(
             )
 
     pd.DataFrame(rows).to_csv(root_dir / "HAM10000_metadata.csv", index=False)
+    return root_dir
+
+
+def create_synthetic_brain_dataset(
+    root_dir: Path,
+    samples_per_class: int = 8,
+    seed: int = SEED,
+) -> Path:
+    """Generate a lightweight synthetic 4-class Brain Tumor MRI dataset."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.ogrid[:256, :256]
+    skull_mask = (((xx - 128) / 85.0) ** 2 + ((yy - 128) / 100.0) ** 2) <= 1.0
+    brain_mask = (((xx - 128) / 76.0) ** 2 + ((yy - 128) / 90.0) ** 2) <= 1.0
+
+    for split_name, count in (("Training", samples_per_class), ("Testing", max(2, samples_per_class // 2))):
+        for cls_name in BRAIN_CLASSES:
+            cls_dir = root_dir / split_name / cls_name
+            cls_dir.mkdir(parents=True, exist_ok=True)
+            for i in range(count):
+                img = np.zeros((256, 256), dtype=np.float32) + 0.04
+                img[skull_mask] = 0.72
+                img[brain_mask] = 0.38
+                if cls_name == "glioma":
+                    tumor = ((xx - 100) ** 2 + (yy - 105) ** 2) <= 22 ** 2
+                    img[tumor] = 0.85
+                elif cls_name == "meningioma":
+                    tumor = ((xx - 168) ** 2 + (yy - 95) ** 2) <= 18 ** 2
+                    img[tumor] = 0.88
+                elif cls_name == "pituitary":
+                    tumor = ((xx - 128) ** 2 + (yy - 155) ** 2) <= 14 ** 2
+                    img[tumor] = 0.90
+                noise = rng.normal(0.0, 0.03, size=(256, 256)).astype(np.float32)
+                img = np.clip(img + noise, 0.0, 1.0)
+                rgb = np.stack([img, img, img], axis=-1)
+                Image.fromarray((rgb * 255).astype(np.uint8)).save(cls_dir / f"Br_{cls_name}_{split_name}_{i:03d}.jpg")
+
+    return root_dir
+
+
+def create_synthetic_dr_dataset(
+    root_dir: Path,
+    samples_per_class: int = 8,
+    seed: int = SEED,
+) -> Path:
+    """Generate a lightweight synthetic APTOS-formatted 5-class Diabetic Retinopathy dataset."""
+    rng = np.random.default_rng(seed)
+    img_dir = root_dir / "train_images"
+    img_dir.mkdir(parents=True, exist_ok=True)
+
+    yy, xx = np.ogrid[:256, :256]
+    retina_mask = ((xx - 128) ** 2 + (yy - 128) ** 2) <= 105 ** 2
+    optic_disc = ((xx - 175) ** 2 + (yy - 128) ** 2) <= 18 ** 2
+
+    rows = []
+    idx = 0
+    for diag_idx, _cls_name in enumerate(DR_CLASSES):
+        for i in range(samples_per_class):
+            id_code = f"dr_{diag_idx}_{i:04d}"
+            idx += 1
+            img = np.zeros((256, 256, 3), dtype=np.float32)
+            img[retina_mask, 0] = 0.72
+            img[retina_mask, 1] = 0.30
+            img[retina_mask, 2] = 0.12
+            img[optic_disc, 0] = 0.95
+            img[optic_disc, 1] = 0.78
+            img[optic_disc, 2] = 0.35
+
+            # Add synthetic lesions proportional to DR severity grade
+            for _ in range(diag_idx * 4):
+                cx = int(rng.integers(55, 195))
+                cy = int(rng.integers(55, 195))
+                spot = ((xx - cx) ** 2 + (yy - cy) ** 2) <= (3 + diag_idx) ** 2
+                if diag_idx >= 3:
+                    # Bright exudate + dark hemorrhage
+                    img[spot, 0] = 0.95
+                    img[spot, 1] = 0.90
+                    img[spot, 2] = 0.30
+                else:
+                    img[spot, 0] = 0.35
+                    img[spot, 1] = 0.08
+                    img[spot, 2] = 0.05
+
+            noise = rng.normal(0.0, 0.025, size=(256, 256, 3)).astype(np.float32)
+            img = np.clip(img + noise, 0.0, 1.0)
+            Image.fromarray((img * 255).astype(np.uint8)).save(img_dir / f"{id_code}.png")
+            rows.append({"id_code": id_code, "diagnosis": diag_idx})
+
+    pd.DataFrame(rows).to_csv(root_dir / "train.csv", index=False)
     return root_dir

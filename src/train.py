@@ -27,7 +27,9 @@ from src.config import (
 from src.data import (
     build_dataloaders,
     compute_class_weights,
+    create_synthetic_brain_dataset,
     create_synthetic_dataset,
+    create_synthetic_dr_dataset,
     create_synthetic_skin_dataset,
     create_synthetic_tb_dataset,
     prepare_splits,
@@ -330,7 +332,7 @@ def parse_args() -> argparse.Namespace:
         type=str,
         default="pneumonia",
         choices=list(TASKS.keys()),
-        help="Task to train: pneumonia, tb, or skin (HAM10000 7-class).",
+        help="Task to train: pneumonia, tb, skin, brain, or dr.",
     )
     parser.add_argument("--data-dir", type=Path, default=None)
     parser.add_argument("--splits-dir", type=Path, default=None)
@@ -369,6 +371,10 @@ if __name__ == "__main__":
             data_dir = create_synthetic_dataset(sample_root)
         elif args.task == "tb":
             data_dir = create_synthetic_tb_dataset(sample_root)
+        elif args.task == "brain":
+            data_dir = create_synthetic_brain_dataset(sample_root)
+        elif args.task == "dr":
+            data_dir = create_synthetic_dr_dataset(sample_root)
         else:
             data_dir = create_synthetic_skin_dataset(sample_root)
         splits_dir = sample_root / "splits"

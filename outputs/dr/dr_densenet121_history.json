@@ -1,0 +1,105 @@
+{
+  "task": "dr",
+  "best_val_auroc": 0.9182715549919435,
+  "temperature": 1.2506128549575806,
+  "review_threshold": 0.15000000596046448,
+  "urgent_threshold": 0.5,
+  "history": [
+    {
+      "stage": 1,
+      "epoch": 1,
+      "train_loss": 1.448110850444307,
+      "val_auroc": 0.8296208953932492
+    },
+    {
+      "stage": 1,
+      "epoch": 2,
+      "train_loss": 1.2690577362367896,
+      "val_auroc": 0.847627645154523
+    },
+    {
+      "stage": 1,
+      "epoch": 3,
+      "train_loss": 1.220505336835149,
+      "val_auroc": 0.854606875299751
+    },
+    {
+      "stage": 2,
+      "epoch": 1,
+      "train_loss": 1.0794213402796853,
+      "val_auroc": 0.8907146399907324
+    },
+    {
+      "stage": 2,
+      "epoch": 2,
+      "train_loss": 0.9328482498008202,
+      "val_auroc": 0.9010975966931083
+    },
+    {
+      "stage": 2,
+      "epoch": 3,
+      "train_loss": 0.8895255885364206,
+      "val_auroc": 0.9023173467312766
+    },
+    {
+      "stage": 2,
+      "epoch": 4,
+      "train_loss": 0.8511111210716268,
+      "val_auroc": 0.9146142419735378
+    },
+    {
+      "stage": 2,
+      "epoch": 5,
+      "train_loss": 0.7783062565829016,
+      "val_auroc": 0.909725047338912
+    },
+    {
+      "stage": 2,
+      "epoch": 6,
+      "train_loss": 0.7048742353706866,
+      "val_auroc": 0.907659787737022
+    },
+    {
+      "stage": 2,
+      "epoch": 7,
+      "train_loss": 0.6914654667727239,
+      "val_auroc": 0.9152449664677288
+    },
+    {
+      "stage": 2,
+      "epoch": 8,
+      "train_loss": 0.6616437268754816,
+      "val_auroc": 0.9182715549919435
+    },
+    {
+      "stage": 2,
+      "epoch": 9,
+      "train_loss": 0.602002347545888,
+      "val_auroc": 0.9155681344515794
+    },
+    {
+      "stage": 2,
+      "epoch": 10,
+      "train_loss": 0.5890747286754338,
+      "val_auroc": 0.9072624787046148
+    },
+    {
+      "stage": 2,
+      "epoch": 11,
+      "train_loss": 0.5522493297031416,
+      "val_auroc": 0.9061854792004492
+    },
+    {
+      "stage": 2,
+      "epoch": 12,
+      "train_loss": 0.4924298197414742,
+      "val_auroc": 0.9140122131923565
+    },
+    {
+      "stage": 2,
+      "epoch": 13,
+      "train_loss": 0.47298743642962543,
+      "val_auroc": 0.9104704334548698
+    }
+  ]
+}

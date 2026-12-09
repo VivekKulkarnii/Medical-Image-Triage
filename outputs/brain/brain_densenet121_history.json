@@ -1,0 +1,93 @@
+{
+  "task": "brain",
+  "best_val_auroc": 0.999461024516706,
+  "temperature": 0.9761750102043152,
+  "review_threshold": 0.550000011920929,
+  "urgent_threshold": 0.8999999761581421,
+  "history": [
+    {
+      "stage": 1,
+      "epoch": 1,
+      "train_loss": 0.7701639149369311,
+      "val_auroc": 0.9548094834013707
+    },
+    {
+      "stage": 1,
+      "epoch": 2,
+      "train_loss": 0.5048155972937576,
+      "val_auroc": 0.9663374155696128
+    },
+    {
+      "stage": 1,
+      "epoch": 3,
+      "train_loss": 0.4395551798724327,
+      "val_auroc": 0.9654489983782022
+    },
+    {
+      "stage": 2,
+      "epoch": 1,
+      "train_loss": 0.23989978601702122,
+      "val_auroc": 0.9952731298651161
+    },
+    {
+      "stage": 2,
+      "epoch": 2,
+      "train_loss": 0.10947959563937508,
+      "val_auroc": 0.9993272924683585
+    },
+    {
+      "stage": 2,
+      "epoch": 3,
+      "train_loss": 0.0592652454283558,
+      "val_auroc": 0.9979386063988531
+    },
+    {
+      "stage": 2,
+      "epoch": 4,
+      "train_loss": 0.04038496211859859,
+      "val_auroc": 0.9982966466237446
+    },
+    {
+      "stage": 2,
+      "epoch": 5,
+      "train_loss": 0.03625820816862358,
+      "val_auroc": 0.9991456105942765
+    },
+    {
+      "stage": 2,
+      "epoch": 6,
+      "train_loss": 0.024807291287349677,
+      "val_auroc": 0.999461024516706
+    },
+    {
+      "stage": 2,
+      "epoch": 7,
+      "train_loss": 0.02348554112807605,
+      "val_auroc": 0.9992459158420128
+    },
+    {
+      "stage": 2,
+      "epoch": 8,
+      "train_loss": 0.01861146497540176,
+      "val_auroc": 0.9989599343129458
+    },
+    {
+      "stage": 2,
+      "epoch": 9,
+      "train_loss": 0.01444774919753002,
+      "val_auroc": 0.9991374553413217
+    },
+    {
+      "stage": 2,
+      "epoch": 10,
+      "train_loss": 0.011605107325849224,
+      "val_auroc": 0.9992802995712752
+    },
+    {
+      "stage": 2,
+      "epoch": 11,
+      "train_loss": 0.008380602944853615,
+      "val_auroc": 0.9991348534604869
+    }
+  ]
+}

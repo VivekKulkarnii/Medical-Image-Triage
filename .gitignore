@@ -20,8 +20,8 @@ venv/
 .DS_Store
 Thumbs.db
 
-latex_report/
-latex_report.zip
+latex_report_phase_2/
+latex_report_final/
 input_data_img/
 
 PROJECT_EXPLANATION_AND_PRESENTATION_GUIDE.txt

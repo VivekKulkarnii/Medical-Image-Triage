@@ -10,6 +10,8 @@ DATA_DIR = PROJECT_ROOT / "data"
 CHEST_XRAY_DIR = DATA_DIR / "chest_xray"
 TB_XRAY_DIR = DATA_DIR / "tb_chest_xray"
 HAM10000_DIR = DATA_DIR / "ham10000"
+BRAIN_MRI_DIR = DATA_DIR / "brain_mri"
+DR_DIR = DATA_DIR / "diabetic_retinopathy"
 SPLITS_DIR = PROJECT_ROOT / "splits"
 CHECKPOINTS_DIR = PROJECT_ROOT / "checkpoints"
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
@@ -31,6 +33,23 @@ SKIN_CLASS_NAMES: Dict[str, str] = {
     "vasc": "Vascular lesions (vasc)",
 }
 TB_CLASSES: List[str] = ["NORMAL", "TUBERCULOSIS"]
+
+BRAIN_CLASSES: List[str] = ["glioma", "meningioma", "notumor", "pituitary"]
+BRAIN_CLASS_NAMES: Dict[str, str] = {
+    "glioma": "Glioma Tumor (glioma)",
+    "meningioma": "Meningioma Tumor (meningioma)",
+    "notumor": "No Tumor (notumor)",
+    "pituitary": "Pituitary Tumor (pituitary)",
+}
+
+DR_CLASSES: List[str] = ["No_DR", "Mild", "Moderate", "Severe", "Proliferative_DR"]
+DR_CLASS_NAMES: Dict[str, str] = {
+    "No_DR": "No Diabetic Retinopathy (0)",
+    "Mild": "Mild NPDR (1)",
+    "Moderate": "Moderate NPDR (2)",
+    "Severe": "Severe NPDR (3)",
+    "Proliferative_DR": "Proliferative DR (4)",
+}
 
 # ImageNet normalization (must be identical at train and test time)
 IMAGENET_MEAN: Tuple[float, float, float] = (0.485, 0.456, 0.406)
@@ -86,6 +105,24 @@ TASKS: Dict[str, TaskSpec] = {
         default_data_dir=HAM10000_DIR,
         is_xray=False,
         modality="dermoscopy",
+    ),
+    "brain": TaskSpec(
+        name="brain",
+        display_name="Brain MRI: Tumor (4-Class)",
+        classes=BRAIN_CLASSES,
+        urgent_classes=["glioma", "meningioma", "pituitary"],
+        default_data_dir=BRAIN_MRI_DIR,
+        is_xray=False,
+        modality="brain_mri",
+    ),
+    "dr": TaskSpec(
+        name="dr",
+        display_name="Retinal Fundus: Diabetic Retinopathy (5-Class)",
+        classes=DR_CLASSES,
+        urgent_classes=["Severe", "Proliferative_DR"],
+        default_data_dir=DR_DIR,
+        is_xray=False,
+        modality="retinal_fundus",
     ),
 }
 

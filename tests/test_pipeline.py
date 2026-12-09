@@ -6,9 +6,11 @@ import numpy as np
 import torch
 
 from src.calibration import TemperatureScaler, compute_ece, predict_with_mc_dropout
-from src.config import SKIN_CLASSES, TB_CLASSES, TrainConfig, TriageConfig
+from src.config import BRAIN_CLASSES, DR_CLASSES, SKIN_CLASSES, TB_CLASSES, TrainConfig, TriageConfig
 from src.data import (
+    create_synthetic_brain_dataset,
     create_synthetic_dataset,
+    create_synthetic_dr_dataset,
     create_synthetic_skin_dataset,
     create_synthetic_tb_dataset,
     get_transforms,
@@ -204,3 +206,61 @@ def test_end_to_end_smoke_tb_and_skin(tmp_path: Path):
     assert skin_eval["classes"] == SKIN_CLASSES
     assert "melanoma_recall" in skin_eval["test"]
     assert (skin_cfg.outputs_dir / "gradcam_gallery.png").exists()
+
+
+def test_end_to_end_smoke_brain_and_dr(tmp_path: Path):
+    # 4-class Brain Tumor MRI smoke test
+    brain_dir = create_synthetic_brain_dataset(tmp_path / "brain_data", samples_per_class=8)
+    brain_cfg = TrainConfig(
+        task="brain",
+        data_dir=brain_dir,
+        splits_dir=tmp_path / "brain_splits",
+        checkpoints_dir=tmp_path / "checkpoints",
+        outputs_dir=tmp_path / "brain_outputs",
+        pretrained=False,
+        stage1_epochs=1,
+        stage2_epochs=1,
+        batch_size=8,
+        eval_batch_size=8,
+        num_workers=0,
+        use_amp=False,
+    )
+    brain_train = run_training(brain_cfg)
+    brain_eval = run_evaluation(
+        checkpoint_path=Path(brain_train["checkpoint"]),
+        data_dir=brain_dir,
+        splits_dir=brain_cfg.splits_dir,
+        outputs_dir=brain_cfg.outputs_dir,
+        num_workers=0,
+    )
+    assert brain_eval["task"] == "brain"
+    assert brain_eval["classes"] == BRAIN_CLASSES
+    assert (brain_cfg.outputs_dir / "gradcam_gallery.png").exists()
+
+    # 5-class Diabetic Retinopathy smoke test
+    dr_dir = create_synthetic_dr_dataset(tmp_path / "dr_data", samples_per_class=8)
+    dr_cfg = TrainConfig(
+        task="dr",
+        data_dir=dr_dir,
+        splits_dir=tmp_path / "dr_splits",
+        checkpoints_dir=tmp_path / "checkpoints",
+        outputs_dir=tmp_path / "dr_outputs",
+        pretrained=False,
+        stage1_epochs=1,
+        stage2_epochs=1,
+        batch_size=8,
+        eval_batch_size=8,
+        num_workers=0,
+        use_amp=False,
+    )
+    dr_train = run_training(dr_cfg)
+    dr_eval = run_evaluation(
+        checkpoint_path=Path(dr_train["checkpoint"]),
+        data_dir=dr_dir,
+        splits_dir=dr_cfg.splits_dir,
+        outputs_dir=dr_cfg.outputs_dir,
+        num_workers=0,
+    )
+    assert dr_eval["task"] == "dr"
+    assert dr_eval["classes"] == DR_CLASSES
+    assert (dr_cfg.outputs_dir / "gradcam_gallery.png").exists()
